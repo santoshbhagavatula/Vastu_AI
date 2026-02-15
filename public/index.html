@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vastu Studio — AI Interior Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --white:#ffffff;
+  --off:#fafaf9;
+  --black:#0a0a0a;
+  --grey:#6b6b6b;
+  --light:#e8e8e6;
+  --accent:#e86c3a;
+  --accent-dark:#c4521f;
+  --accent-soft:#fff0eb;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.06);
+  --shadow-md:0 8px 32px rgba(0,0,0,0.10);
+  --shadow-lg:0 24px 64px rgba(0,0,0,0.13);
+  --radius:14px;
+  --radius-sm:8px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--black);font-family:'Manrope',sans-serif;font-weight:400;min-height:100vh;overflow-x:hidden}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:64px;padding:0 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,0.90);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--light);
+}
+.logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;letter-spacing:-0.5px;color:var(--black)}
+.logo span{color:var(--accent)}
+.nav-pill{font-size:.7rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey);background:var(--off);border:1px solid var(--light);padding:5px 14px;border-radius:20px}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:64px;min-height:100vh}
+.page.active{display:block;animation:fadeIn .35s ease}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 1 — UPLOAD
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.upload-page{
+  display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 64px);
+}
+
+/* Left */
+.upload-left{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:64px 56px 64px 72px;
+}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.7rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--accent);margin-bottom:24px;
+  animation:fadeUp .6s ease both;
+}
+.tag::before{content:'';width:18px;height:2px;background:var(--accent);border-radius:2px}
+
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.6rem,4vw,4.2rem);
+  font-weight:900;line-height:1.05;letter-spacing:-1.5px;
+  margin-bottom:20px;
+  animation:fadeUp .6s .08s ease both;
+}
+h1 em{font-style:italic;color:var(--accent)}
+
+.sub{
+  font-size:.95rem;line-height:1.75;color:var(--grey);
+  max-width:400px;margin-bottom:40px;
+  animation:fadeUp .6s .16s ease both;
+}
+
+/* Upload zone */
+.drop-zone{
+  border:2px dashed var(--light);border-radius:var(--radius);
+  padding:36px 28px;text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s,transform .2s;
+  background:var(--off);position:relative;
+  animation:fadeUp .6s .24s ease both;
+}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-2px)}
+.drop-icon{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--white);box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;font-size:1.3rem;
+}
+.drop-title{font-size:1rem;font-weight:600;margin-bottom:6px}
+.drop-hint{font-size:.78rem;color:var(--grey)}
+#fileInput{display:none}
+
+/* Preview */
+.preview-wrap{display:none;border-radius:var(--radius);overflow:hidden;position:relative;box-shadow:var(--shadow-md)}
+.preview-wrap img{width:100%;max-height:280px;object-fit:cover;display:block}
+.preview-change{
+  position:absolute;bottom:12px;right:12px;
+  background:rgba(10,10,10,.75);color:#fff;
+  font-size:.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  padding:7px 14px;border:none;border-radius:6px;cursor:pointer;
+  backdrop-filter:blur(8px);font-family:'Manrope',sans-serif;
+  transition:background .2s;
+}
+.preview-change:hover{background:var(--accent)}
+
+/* Steps */
+.steps{
+  display:flex;align-items:center;gap:0;
+  margin-top:28px;font-size:.68rem;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  animation:fadeUp .6s .3s ease both;
+}
+.step{display:flex;align-items:center;gap:7px;color:var(--light)}
+.step.active{color:var(--black)}
+.step.done{color:var(--accent)}
+.step-n{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid currentColor;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;flex-shrink:0;
+}
+.step.done .step-n{background:var(--accent);border-color:var(--accent);color:#fff}
+.step-line{width:24px;height:1.5px;background:var(--light);margin:0 8px}
+
+.btn-main{
+  margin-top:24px;width:100%;padding:15px;
+  background:var(--black);color:var(--white);
+  font-family:'Manrope',sans-serif;font-size:.8rem;
+  font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  border:none;border-radius:var(--radius-sm);cursor:pointer;
+  transition:background .2s,transform .2s,box-shadow .2s;
+  opacity:.35;pointer-events:none;
+  animation:fadeUp .6s .36s ease both;
+}
+.btn-main.on{opacity:1;pointer-events:all}
+.btn-main.on:hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,108,58,.3)}
+
+/* Right panel */
+.upload-right{
+  background:var(--black);position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.right-grid{
+  position:absolute;inset:0;opacity:.04;
+  background-image:linear-gradient(var(--white) 1px,transparent 1px),linear-gradient(90deg,var(--white) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.right-inner{position:relative;z-index:1;padding:56px 48px;text-align:center}
+.right-badge{
+  display:inline-block;font-size:.65rem;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--accent);
+  border:1px solid rgba(232,108,58,.3);background:rgba(232,108,58,.08);
+  padding:5px 16px;border-radius:20px;margin-bottom:20px;
+}
+.right-title{
+  font-family:'Playfair Display',serif;
+  font-size:2.4rem;font-weight:700;color:var(--white);
+  line-height:1.15;margin-bottom:16px;
+}
+.right-title em{color:var(--accent);font-style:italic}
+.right-desc{font-size:.85rem;color:rgba(255,255,255,.45);line-height:1.7;max-width:280px;margin:0 auto 36px}
+
+/* Style swatches on right */
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swatch{
+  aspect-ratio:1;border-radius:8px;display:flex;align-items:flex-end;
+  padding:8px;cursor:default;overflow:hidden;position:relative;
+  transition:transform .2s;
+}
+.swatch:hover{transform:scale(1.04)}
+.sw-label{font-size:.58rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.85);position:relative;z-index:1}
+.s1{background:linear-gradient(135deg,#5c3a1e,#9e6b4a,#c4a882)}
+.s2{background:linear-gradient(135deg,#1a1a1a,#3d3d3d,#787878)}
+.s3{background:linear-gradient(135deg,#c8c4bc,#e0dbd3,#f2efe9)}
+.s4{background:linear-gradient(135deg,#7a3b1e,#b86b35,#d4a76a)}
+.s5{background:linear-gradient(135deg,#0d0d0d,#2a2a2a,#b8963e)}
+.s6{background:linear-gradient(135deg,#8f4e31,#c4714a,#e8c49a)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 2 — STYLE PICKER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.style-page{max-width:1100px;margin:0 auto;padding:52px 40px 120px}
+
+.page-header{margin-bottom:40px;animation:fadeUp .5s ease both}
+.page-num{font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.page-title{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3vw,2.8rem);font-weight:900;letter-spacing:-1px;line-height:1.1}
+.page-title em{font-style:italic;color:var(--accent)}
+.page-sub{font-size:.88rem;color:var(--grey);margin-top:8px}
+
+/* Room chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px;animation:fadeUp .5s .08s ease both}
+.chip{
+  padding:8px 18px;border-radius:20px;
+  border:1.5px solid var(--light);background:var(--white);
+  color:var(--grey);font-size:.78rem;font-weight:500;
+  cursor:pointer;transition:all .2s;font-family:'Manrope',sans-serif;
+}
+.chip:hover{border-color:var(--black);color:var(--black)}
+.chip.on{background:var(--black);border-color:var(--black);color:var(--white)}
+
+/* Style grid */
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;animation:fadeUp .5s .14s ease both}
+
+.style-card{
+  border-radius:var(--radius);overflow:hidden;cursor:pointer;
+  border:2px solid var(--light);background:var(--white);
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  position:relative;
+}
+.style-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.style-card.on{border-color:var(--accent);box-shadow:0 0 0 4px rgba(232,108,58,.1)}
+.style-card.on::after{
+  content:'✓';position:absolute;top:10px;right:10px;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;
+}
+.card-swatch{height:120px}
+.sw-trad{background:linear-gradient(150deg,#6b3f2a,#9e6b4a,#c4a882)}
+.sw-mod{background:linear-gradient(150deg,#1a1a1a,#3d3d3d,#787878)}
+.sw-scan{background:linear-gradient(150deg,#c8c4bc,#e0dbd3,#f2efe9)}
+.sw-boho{background:linear-gradient(150deg,#7a3b1e,#b86b35,#d4a76a)}
+.sw-lux{background:linear-gradient(150deg,#0d0d0d,#2a2a2a,#b8963e)}
+.sw-fus{background:linear-gradient(150deg,#8f4e31,#c4714a,#e8c49a)}
+.card-body{padding:14px 16px}
+.card-name{font-weight:700;font-size:.92rem;margin-bottom:4px}
+.card-desc{font-size:.75rem;color:var(--grey);line-height:1.5}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.ctag{font-size:.6rem;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:3px 7px;border-radius:4px;background:var(--off);color:var(--grey)}
+
+/* Extras */
+.extras-title{font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:14px;animation:fadeUp .5s .2s ease both}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:10px;animation:fadeUp .5s .24s ease both}
+.extra{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--light);background:var(--white);
+  cursor:pointer;transition:all .2s;
+}
+.extra:hover{border-color:var(--grey)}
+.extra.on{border-color:var(--accent);background:var(--accent-soft)}
+.ex-box{
+  width:17px;height:17px;border-radius:4px;border:1.5px solid var(--light);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;font-size:.65rem;
+}
+.extra.on .ex-box{background:var(--accent);border-color:var(--accent);color:#fff}
+.ex-text{font-size:.8rem}
+.ex-label{font-weight:600;color:var(--black)}
+.ex-sub{font-size:.7rem;color:var(--grey);margin-top:1px}
+
+/* Sticky bar */
+.sticky{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(16px);
+  border-top:1px solid var(--light);
+  padding:14px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sticky-info{font-size:.82rem;color:var(--grey)}
+.sticky-info strong{color:var(--black);font-weight:600}
+.sticky-btns{display:flex;gap:10px;align-items:center}
+
+.btn-ghost{
+  padding:10px 22px;border-radius:var(--radius-sm);
+  background:transparent;color:var(--grey);
+  font-family:'Manrope',sans-serif;font-size:.75rem;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;
+  border:1.5px solid var(--light);cursor:pointer;transition:all .2s;
+}
+.btn-ghost:hover{border-color:var(--black);color:var(--black)}
+
+.btn-accent{
+  padding:11px 32px;border-radius:var(--radius-sm);
+  background:var(--accent);color:#fff;
+  font-family:'Manrope',sans-serif;font-size:.78rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;
+  border:none;cursor:pointer;transition:all .2s;
+  opacity:.4;pointer-events:none;
+}
+.btn-accent.on{opacity:1;pointer-events:all}
+.btn-accent.on:hover{background:var(--accent-dark);transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,108,58,.3)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE 3 — RESULTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.results-page{max-width:1100px;margin:0 auto;padding:52px 40px 80px}
+
+.results-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:32px;animation:fadeUp .5s ease both;
+}
+
+/* Prompt pill */
+.prompt-pill{
+  background:var(--off);border:1px solid var(--light);
+  border-radius:var(--radius-sm);padding:14px 18px;
+  margin-bottom:24px;animation:fadeUp .5s .08s ease both;
+}
+.prompt-label{font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:6px}
+.prompt-txt{font-size:.82rem;color:var(--black);line-height:1.6;font-style:italic}
+
+/* Before/After */
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;animation:fadeUp .5s .12s ease both}
+
+.panel{border-radius:var(--radius);overflow:hidden;background:var(--white);border:1px solid var(--light);box-shadow:var(--shadow-sm)}
+.panel-top{
+  padding:10px 16px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--light);
+  font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey);
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--light);flex-shrink:0}
+.status-dot.go{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.status-dot.spin-dot{background:var(--accent);animation:pulse 1s ease infinite}
+
+.panel-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+
+/* Generating state */
+.gen-state{
+  aspect-ratio:4/3;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;
+  background:var(--off);
+}
+.gen-ring{
+  width:44px;height:44px;border-radius:50%;
+  border:2.5px solid var(--light);border-top-color:var(--accent);
+  animation:spin .8s linear infinite;
+}
+.gen-txt{font-size:.82rem;font-weight:600;color:var(--black)}
+.gen-step{font-size:.72rem;color:var(--grey);animation:pulse 2s ease infinite}
+
+/* Action row */
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px;animation:fadeUp .5s .18s ease both}
+.act-btn{
+  padding:9px 20px;border-radius:var(--radius-sm);
+  font-family:'Manrope',sans-serif;font-size:.73rem;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;gap:7px;
+  border:1.5px solid var(--light);background:var(--white);color:var(--black);
+}
+.act-btn:hover{border-color:var(--accent);color:var(--accent)}
+.act-btn.primary{background:var(--black);color:#fff;border-color:var(--black)}
+.act-btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+
+/* Variations */
+.var-label{font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:12px}
+.var-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;animation:fadeUp .5s .22s ease both}
+.var-thumb{
+  aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;
+  border:2px solid transparent;cursor:pointer;transition:all .2s;
+  display:flex;align-items:flex-end;padding:8px;
+}
+.var-thumb:hover{border-color:var(--accent);transform:translateY(-2px)}
+.var-txt{font-size:.58rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.8)}
+
+/* Error state */
+.err-state{
+  aspect-ratio:4/3;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;
+  background:var(--off);padding:24px;text-align:center;
+}
+.err-icon{font-size:1.8rem}
+.err-title{font-weight:700;font-size:.95rem;color:var(--accent)}
+.err-msg{font-size:.78rem;color:var(--grey);line-height:1.6;max-width:260px}
+.err-retry{
+  margin-top:8px;padding:8px 20px;background:var(--black);color:#fff;
+  font-family:'Manrope',sans-serif;font-size:.72rem;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;border:none;
+  border-radius:6px;cursor:pointer;transition:background .2s;
+}
+.err-retry:hover{background:var(--accent)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:880px){
+  .upload-page{grid-template-columns:1fr}
+  .upload-right{display:none}
+  .upload-left{padding:40px 24px}
+  .style-page,.results-page{padding:40px 20px 120px}
+  .style-grid{grid-template-columns:repeat(2,1fr)}
+  .ba-grid{grid-template-columns:1fr}
+  .var-row{grid-template-columns:repeat(2,1fr)}
+  .extras{grid-template-columns:1fr}
+  nav{padding:0 20px}
+  .sticky{padding:12px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Vastu<span>Studio</span></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="/blueprint.html" style="font-size:.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--grey);text-decoration:none;padding:6px 14px;border-radius:20px;border:1px solid var(--light);background:var(--white);transition:all .2s" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='var(--grey)';this.style.borderColor='var(--light)'">📐 Blueprint Planner</a>
+    <div class="nav-pill">AI Interior Design</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════
+     PAGE 1 — UPLOAD
+═══════════════════════════════ -->
+<div class="page active" id="p1">
+<div class="upload-page">
+
+  <div class="upload-left">
+    <div class="tag">Upload Your Room</div>
+    <h1>Redesign your<br/><em>space</em> with AI</h1>
+    <p class="sub">Upload a photo of any room. Our AI reimagines it in your chosen style — from Indian traditional to Scandinavian modern.</p>
+
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <div class="drop-icon">📷</div>
+      <div class="drop-title">Drop your room photo here</div>
+      <div class="drop-hint">JPG, PNG or WEBP · Max 10MB</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*"/>
+
+    <div class="preview-wrap" id="previewWrap">
+      <img id="previewImg" src="" alt="Room"/>
+      <button class="preview-change" onclick="resetUpload()">Change Photo</button>
+    </div>
+
+    <div class="steps" id="steps">
+      <div class="step active" id="s1"><div class="step-n">1</div>Upload</div>
+      <div class="step-line"></div>
+      <div class="step" id="s2"><div class="step-n">2</div>Style</div>
+      <div class="step-line"></div>
+      <div class="step" id="s3"><div class="step-n">3</div>Generate</div>
+    </div>
+
+    <button class="btn-main" id="btnNext" onclick="goStyle()">Continue — Pick a Style →</button>
+  </div>
+
+  <div class="upload-right">
+    <div class="right-grid"></div>
+    <div class="right-inner">
+      <div class="right-badge">6 Design Styles</div>
+      <div class="right-title">Every style,<br/><em>one click</em> away</div>
+      <p class="right-desc">From rich Indian traditional to clean Scandinavian — reimagine your home in seconds.</p>
+      <div class="swatches">
+        <div class="swatch s1"><span class="sw-label">Traditional</span></div>
+        <div class="swatch s2"><span class="sw-label">Modern</span></div>
+        <div class="swatch s3"><span class="sw-label">Scandi</span></div>
+        <div class="swatch s4"><span class="sw-label">Boho</span></div>
+        <div class="swatch s5"><span class="sw-label">Luxury</span></div>
+        <div class="swatch s6"><span class="sw-label">Fusion</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 2 — STYLE PICKER
+═══════════════════════════════ -->
+<div class="page" id="p2">
+<div class="style-page">
+
+  <div class="page-header">
+    <div class="page-num">02 — Choose Your Style</div>
+    <h2 class="page-title">How should we <em>redesign</em> your room?</h2>
+    <p class="page-sub">Pick a style and room type. Refine with extra preferences below.</p>
+  </div>
+
+  <!-- Room type -->
+  <div class="chips" id="chips">
+    <button class="chip on" onclick="pickRoom(this)">Living Room</button>
+    <button class="chip" onclick="pickRoom(this)">Bedroom</button>
+    <button class="chip" onclick="pickRoom(this)">Kitchen</button>
+    <button class="chip" onclick="pickRoom(this)">Dining Room</button>
+    <button class="chip" onclick="pickRoom(this)">Bathroom</button>
+    <button class="chip" onclick="pickRoom(this)">Study / Office</button>
+    <button class="chip" onclick="pickRoom(this)">Pooja Room</button>
+  </div>
+
+  <!-- Style cards -->
+  <div class="style-grid">
+    <div class="style-card" data-style="Indian Traditional" onclick="pickStyle(this)">
+      <div class="card-swatch sw-trad"></div>
+      <div class="card-body">
+        <div class="card-name">Indian Traditional</div>
+        <div class="card-desc">Rich wood, brass accents, jali screens and Mughal-inspired motifs.</div>
+        <div class="card-tags"><span class="ctag">Warm</span><span class="ctag">Ornate</span><span class="ctag">Heritage</span></div>
+      </div>
+    </div>
+    <div class="style-card" data-style="Modern Minimalist" onclick="pickStyle(this)">
+      <div class="card-swatch sw-mod"></div>
+      <div class="card-body">
+        <div class="card-name">Modern Minimalist</div>
+        <div class="card-desc">Clean lines, neutral palette, open space. Form follows function.</div>
+        <div class="card-tags"><span class="ctag">Clean</span><span class="ctag">Neutral</span><span class="ctag">Calm</span></div>
+      </div>
+    </div>
+    <div class="style-card" data-style="Scandinavian" onclick="pickStyle(this)">
+      <div class="card-swatch sw-scan"></div>
+      <div class="card-body">
+        <div class="card-name">Scandinavian</div>
+        <div class="card-desc">Light birch, white walls, cozy textures. Nordic hygge warmth.</div>
+        <div class="card-tags"><span class="ctag">Light</span><span class="ctag">Cozy</span><span class="ctag">Natural</span></div>
+      </div>
+    </div>
+    <div class="style-card" data-style="Bohemian Eclectic" onclick="pickStyle(this)">
+      <div class="card-swatch sw-boho"></div>
+      <div class="card-body">
+        <div class="card-name">Bohemian Eclectic</div>
+        <div class="card-desc">Layered textiles, earthy tones, plants and free-spirited warmth.</div>
+        <div class="card-tags"><span class="ctag">Earthy</span><span class="ctag">Layered</span><span class="ctag">Artistic</span></div>
+      </div>
+    </div>
+    <div class="style-card" data-style="Luxury Art Deco" onclick="pickStyle(this)">
+      <div class="card-swatch sw-lux"></div>
+      <div class="card-body">
+        <div class="card-name">Luxury Art Deco</div>
+        <div class="card-desc">Gold accents, velvet upholstery, geometric patterns. Opulent.</div>
+        <div class="card-tags"><span class="ctag">Gold</span><span class="ctag">Opulent</span><span class="ctag">Bold</span></div>
+      </div>
+    </div>
+    <div class="style-card" data-style="Modern with Indian Touch" onclick="pickStyle(this)">
+      <div class="card-swatch sw-fus"></div>
+      <div class="card-body">
+        <div class="card-name">Modern with Indian Touch</div>
+        <div class="card-desc">Contemporary layout with terracotta, block prints and craft accents.</div>
+        <div class="card-tags"><span class="ctag">Fusion</span><span class="ctag">Terracotta</span><span class="ctag">Fresh</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extras -->
+  <div class="extras-title">Additional Preferences</div>
+  <div class="extras">
+    <div class="extra" onclick="toggleExtra(this)">
+      <div class="ex-box"></div>
+      <div class="ex-text"><div class="ex-label">Vastu-compliant layout</div><div class="ex-sub">Optimize direction & energy flow</div></div>
+    </div>
+    <div class="extra" onclick="toggleExtra(this)">
+      <div class="ex-box"></div>
+      <div class="ex-text"><div class="ex-label">Natural lighting focus</div><div class="ex-sub">Maximize daylight in the design</div></div>
+    </div>
+    <div class="extra" onclick="toggleExtra(this)">
+      <div class="ex-box"></div>
+      <div class="ex-text"><div class="ex-label">Budget-friendly options</div><div class="ex-sub">Accessible furniture & decor</div></div>
+    </div>
+    <div class="extra" onclick="toggleExtra(this)">
+      <div class="ex-box"></div>
+      <div class="ex-text"><div class="ex-label">Include indoor plants</div><div class="ex-sub">Add greenery & biophilic elements</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="sticky">
+  <div class="sticky-info" id="stickyInfo">Select a style to continue</div>
+  <div class="sticky-btns">
+    <button class="btn-ghost" onclick="goTo('p1')">← Back</button>
+    <button class="btn-accent" id="btnGen" onclick="goResults()">Generate Design →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 3 — RESULTS
+═══════════════════════════════ -->
+<div class="page" id="p3">
+<div class="results-page">
+
+  <div class="results-top">
+    <div>
+      <div class="page-num">03 — Your Redesign</div>
+      <h2 class="page-title" style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,2.8vw,2.4rem);font-weight:900;letter-spacing:-0.5px;">
+        Your <em id="styleLabel" style="font-style:italic;color:var(--accent)">redesigned</em> room
+      </h2>
+    </div>
+    <button class="btn-ghost" onclick="goTo('p2')" style="margin-top:6px;white-space:nowrap">← Adjust Style</button>
+  </div>
+
+  <div class="prompt-pill">
+    <div class="prompt-label">AI Prompt</div>
+    <div class="prompt-txt" id="promptTxt">Building prompt…</div>
+  </div>
+
+  <div class="ba-grid">
+    <!-- Before -->
+    <div class="panel">
+      <div class="panel-top">
+        <span>Before — Original</span>
+        <div class="status-dot go"></div>
+      </div>
+      <img class="panel-img" id="beforeImg" src="" alt="Original room"/>
+    </div>
+    <!-- After -->
+    <div class="panel">
+      <div class="panel-top">
+        <span>After — AI Redesign</span>
+        <div class="status-dot spin-dot" id="statusDot"></div>
+      </div>
+      <div class="gen-state" id="genState">
+        <div class="gen-ring"></div>
+        <div class="gen-txt">Creating your redesign…</div>
+        <div class="gen-step" id="genStep">Connecting to Replicate</div>
+      </div>
+      <img class="panel-img" id="afterImg" src="" alt="Redesigned" style="display:none"/>
+    </div>
+  </div>
+
+  <div class="actions" id="actions" style="display:none">
+    <button class="act-btn primary" onclick="dlImage()">⬇ Download</button>
+    <button class="act-btn" onclick="goTo('p2')">Try Another Style</button>
+    <button class="act-btn" onclick="regen()">↺ Regenerate</button>
+    <button class="act-btn" onclick="goTo('p1')">New Room</button>
+  </div>
+
+  <div class="var-label">Style Variations</div>
+  <div class="var-row" id="varRow"></div>
+
+</div>
+</div>
+
+<script>
+// ── STATE ──
+const S = {
+  file:null, dataUrl:null,
+  style:null, room:'Living Room', extras:[]
+};
+
+// ── NAV ──
+function goTo(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goStyle(){if(S.file)goTo('p2')}
+function goResults(){if(S.style){goTo('p3');startGen()}}
+
+// ── UPLOAD ──
+const dz=document.getElementById('dropZone');
+const fi=document.getElementById('fileInput');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadFile(f)});
+fi.addEventListener('change',e=>{if(e.target.files[0])loadFile(e.target.files[0])});
+
+function loadFile(f){
+  S.file=f;
+  const r=new FileReader();
+  r.onload=ev=>{
+    S.dataUrl=ev.target.result;
+    document.getElementById('previewImg').src=ev.target.result;
+    document.getElementById('beforeImg').src=ev.target.result;
+    dz.style.display='none';
+    document.getElementById('previewWrap').style.display='block';
+    document.getElementById('btnNext').classList.add('on');
+    document.getElementById('s1').classList.add('done');
+  };
+  r.readAsDataURL(f);
+}
+function resetUpload(){
+  S.file=null;S.dataUrl=null;
+  dz.style.display='block';
+  document.getElementById('previewWrap').style.display='none';
+  document.getElementById('btnNext').classList.remove('on');
+  fi.value='';
+}
+
+// ── STYLE PICKER ──
+function pickRoom(el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');S.room=el.textContent;updateBar();
+}
+function pickStyle(card){
+  document.querySelectorAll('.style-card').forEach(c=>c.classList.remove('on'));
+  card.classList.add('on');S.style=card.dataset.style;
+  document.getElementById('btnGen').classList.add('on');
+  updateBar();
+}
+function toggleExtra(el){
+  el.classList.toggle('on');
+  const lbl=el.querySelector('.ex-label').textContent;
+  const i=S.extras.indexOf(lbl);
+  i===-1?S.extras.push(lbl):S.extras.splice(i,1);
+  updateBar();
+}
+function updateBar(){
+  const el=document.getElementById('stickyInfo');
+  if(!S.style){el.textContent='Select a style to continue';return;}
+  el.innerHTML=`<strong>${S.room}</strong> · <strong>${S.style}</strong>${S.extras.length?` + ${S.extras.length} extra${S.extras.length>1?'s':''}`:''}`;
+}
+
+// ── PROMPT BUILDER ──
+const PROMPTS={
+  'Indian Traditional':'interior design, Indian traditional style, rich teak wood furniture, brass and copper accents, jali lattice screens, silk cushions in jewel tones, terracotta floor tiles, hand-painted motifs, carved wooden panels, warm amber lighting, photorealistic',
+  'Modern Minimalist':'interior design, modern minimalist style, clean straight lines, neutral palette of white and warm grey, open floor plan, low-profile furniture, hidden storage, large windows, matte black fixtures, polished concrete, photorealistic',
+  'Scandinavian':'interior design, Scandinavian hygge style, light birch wood furniture, white walls, chunky knit throws, sheepskin rugs, pendant rattan lamps, potted plants, open shelving with ceramics, soft natural light, photorealistic',
+  'Bohemian Eclectic':'interior design, bohemian eclectic style, layered patterned rugs, macrame wall hangings, rattan furniture, abundant indoor plants in terracotta pots, earthy ochre and burnt sienna tones, eclectic global textiles, photorealistic',
+  'Luxury Art Deco':'interior design, luxury Art Deco style, bold geometric patterns, jewel tone velvet upholstery in emerald and sapphire, polished brass fixtures, marble surfaces, lacquered dark wood, statement chandelier, opulent atmosphere, photorealistic',
+  'Modern with Indian Touch':'interior design, contemporary fusion style, clean modern layout, terracotta and ivory palette, block-print cushions, carved wooden feature wall panel, modern sofa with ikat throws, potted tulsi plant, photorealistic'
+};
+
+function buildPrompt(){
+  const base=PROMPTS[S.style]||'interior design, elegant modern style, photorealistic';
+  const room=S.room.toLowerCase();
+  let ex='';
+  if(S.extras.includes('Vastu-compliant layout'))ex+=', Vastu shastra compliant, east-facing windows';
+  if(S.extras.includes('Natural lighting focus'))ex+=', large windows, abundant natural daylight, airy and bright';
+  if(S.extras.includes('Budget-friendly options'))ex+=', affordable accessible furniture';
+  if(S.extras.includes('Include indoor plants'))ex+=', lush indoor plants, monstera, hanging pothos';
+  return `Beautiful ${room}, ${base}${ex}, 8K, ultra detailed, professional interior photography, architectural digest`;
+}
+
+// ── GENERATION ──
+const STEPS=['Connecting to Replicate…','Analysing your room…','Building style prompt…','Sending to AI model…','Generating image…','Applying style…','Almost ready…'];
+
+function startGen(){
+  const prompt=buildPrompt();
+  document.getElementById('promptTxt').textContent=prompt;
+  document.getElementById('styleLabel').textContent=S.style;
+  document.getElementById('genState').style.display='flex';
+  document.getElementById('afterImg').style.display='none';
+  document.getElementById('actions').style.display='none';
+  document.getElementById('statusDot').className='status-dot spin-dot';
+  buildVars();
+
+  let i=0;
+  const si=setInterval(()=>{
+    if(i<STEPS.length)document.getElementById('genStep').textContent=STEPS[i++];
+    else clearInterval(si);
+  },1400);
+
+  callAPI(prompt,si);
+}
+
+async function callAPI(prompt,si){
+  try{
+    const res=await fetch('/api/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt,image:S.dataUrl})
+    });
+    clearInterval(si);
+    const data=await res.json();
+    if(!res.ok||!data.success){showErr(data.error||'Generation failed. Check your terminal.');return;}
+    showResult(data.imageUrl);
+  }catch(err){
+    clearInterval(si);
+    showErr('Could not reach server. Make sure node server.js is running.');
+  }
+}
+
+function showResult(url){
+  document.getElementById('genState').style.display='none';
+  document.getElementById('statusDot').className='status-dot go';
+  const img=document.getElementById('afterImg');
+  img.src=url;img.style.display='block';
+  S.generatedUrl=url;
+  document.getElementById('actions').style.display='flex';
+}
+
+function showErr(msg){
+  document.getElementById('genState').innerHTML=`
+    <div class="err-state">
+      <div class="err-icon">⚠️</div>
+      <div class="err-title">Something went wrong</div>
+      <div class="err-msg">${msg}</div>
+      <button class="err-retry" onclick="regen()">Try Again</button>
+    </div>`;
+  document.getElementById('statusDot').className='status-dot';
+  document.getElementById('statusDot').style.background='var(--accent)';
+}
+
+function regen(){
+  document.getElementById('genState').style.display='flex';
+  document.getElementById('genState').innerHTML=`<div class="gen-ring"></div><div class="gen-txt">Creating your redesign…</div><div class="gen-step" id="genStep">Connecting to Replicate</div>`;
+  document.getElementById('afterImg').style.display='none';
+  document.getElementById('actions').style.display='none';
+  document.getElementById('statusDot').className='status-dot spin-dot';
+  buildVars();
+  const prompt=buildPrompt();
+  let i=0;
+  const si=setInterval(()=>{
+    const el=document.getElementById('genStep');
+    if(el&&i<STEPS.length)el.textContent=STEPS[i++];
+    else clearInterval(si);
+  },1400);
+  callAPI(prompt,si);
+}
+
+function buildVars(){
+  const COLS={
+    'Indian Traditional':['#6b3f2a','#9e6b4a','#c4a882','#e8d5b0'],
+    'Modern Minimalist':['#1a1a1a','#3d3d3d','#787878','#c0c0c0'],
+    'Scandinavian':['#b0aca4','#cdc9c1','#e0dbd3','#f2efe9'],
+    'Bohemian Eclectic':['#7a3b1e','#b86b35','#d4a76a','#f0d4a0'],
+    'Luxury Art Deco':['#0d0d0d','#2a2a2a','#b8963e','#d4af6e'],
+    'Modern with Indian Touch':['#8f4e31','#c4714a','#e8c49a','#f5e0c8']
+  };
+  const c=COLS[S.style]||['#aaa','#bbb','#ccc','#ddd'];
+  document.getElementById('varRow').innerHTML=c.map((col,i)=>`
+    <div class="var-thumb" style="background:linear-gradient(135deg,${col},${c[(i+1)%4]})" onclick="this.style.borderColor='var(--accent)'">
+      <span class="var-txt">Variation ${i+1}</span>
+    </div>`).join('');
+}
+
+function dlImage(){
+  if(!S.generatedUrl)return;
+  const a=document.createElement('a');
+  a.href=S.generatedUrl;
+  a.download=`vastu-studio-${(S.style||'design').toLowerCase().replace(/ /g,'-')}.png`;
+  a.click();
+}
+</script>
+</body>
+</html>
